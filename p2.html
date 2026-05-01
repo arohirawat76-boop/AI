@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SupportAI – Customer Support Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --card: #f8faff;
+    --border: #e2e8f8;
+    --primary: #4361ee;
+    --primary2: #7b2ff7;
+    --accent: #f72585;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --user-bg: linear-gradient(135deg, #4361ee, #7b2ff7);
+    --ai-bg: #ffffff;
+    --shadow: 0 4px 24px rgba(67,97,238,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    padding: 0 24px;
+    display:flex; align-items:center; gap:14px;
+    box-shadow: 0 2px 20px rgba(67,97,238,0.3);
+    min-height: 70px;
+  }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-icon { width:44px;height:44px; background:rgba(255,255,255,0.2); border-radius:14px; display:flex;align-items:center;justify-content:center; font-size:22px; }
+  .logo-name { font-size:20px; font-weight:800; color:#fff; }
+  .logo-sub { font-size:12px; color:rgba(255,255,255,0.7); margin-top:1px; }
+  .status { margin-left:auto; display:flex;align-items:center;gap:6px; color:rgba(255,255,255,0.9); font-size:13px; }
+  .dot { width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  .layout { display:flex; max-width:1000px; margin:0 auto; width:100%; padding:24px 16px; gap:20px; flex:1; }
+  
+  .faq-panel {
+    width:260px; min-width:260px;
+    background:var(--surface);
+    border-radius:20px;
+    border:1px solid var(--border);
+    padding:20px;
+    height:fit-content;
+    box-shadow:var(--shadow);
+  }
+  .faq-title { font-size:13px; font-weight:700; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px; }
+  .faq-item {
+    padding:10px 12px;
+    border-radius:12px;
+    font-size:13px;
+    cursor:pointer;
+    transition:all 0.2s;
+    margin-bottom:6px;
+    border:1px solid transparent;
+    line-height:1.4;
+  }
+  .faq-item:hover { background:var(--card); border-color:var(--border); color:var(--primary); }
+  .faq-item .faq-icon { font-size:16px; margin-bottom:4px; display:block; }
+  
+  .chat-wrap { flex:1; display:flex; flex-direction:column; }
+  .chat-container { flex:1; background:var(--surface); border-radius:20px; border:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow); }
+  .chat-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; background:var(--card); }
+  .agent-avatar { width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary2)); display:flex;align-items:center;justify-content:center;font-size:18px; }
+  .agent-name { font-weight:700; font-size:15px; }
+  .agent-status { font-size:12px; color:var(--success); }
+  .escalate-btn { margin-left:auto; padding:7px 14px; background:var(--accent)15; color:var(--accent); border:1px solid var(--accent)30; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; transition:all 0.2s; }
+  .escalate-btn:hover { background:var(--accent); color:#fff; }
+
+  .chat-body { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .msg { display:flex; gap:10px; max-width:82%; animation:fadeSlide 0.3s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user { margin-left:auto; flex-direction:row-reverse; }
+  .av { width:34px;height:34px;min-width:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px; }
+  .msg.ai .av { background:linear-gradient(135deg,var(--primary),var(--primary2)); }
+  .msg.user .av { background:var(--primary)15; }
+  .bubble { padding:12px 16px; border-radius:18px; font-size:14px; line-height:1.6; }
+  .msg.ai .bubble { background:var(--ai-bg); border:1px solid var(--border); border-top-left-radius:4px; color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+  .msg.user .bubble { background:var(--user-bg); color:#fff; border-top-right-radius:4px; }
+  .faq-badge { display:inline-flex;align-items:center;gap:4px; background:var(--success)15; color:var(--success); border:1px solid var(--success)30; border-radius:20px; padding:2px 10px; font-size:11px; font-weight:600; margin-bottom:6px; }
+  .ai-badge { display:inline-flex;align-items:center;gap:4px; background:var(--primary)12; color:var(--primary); border:1px solid var(--primary)25; border-radius:20px; padding:2px 10px; font-size:11px; font-weight:600; margin-bottom:6px; }
+  .qbtns { display:flex;flex-wrap:wrap;gap:7px;margin-top:8px; }
+  .qbtn { padding:7px 13px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;font-family:'Plus Jakarta Sans',sans-serif; }
+  .qbtn:hover { border-color:var(--primary);color:var(--primary);background:var(--primary)08; }
+  .typing-bubble { display:flex;gap:4px;align-items:center;padding:2px; }
+  .typing-bubble span { width:6px;height:6px;background:var(--primary);border-radius:50%;animation:bounce 1.2s infinite; }
+  .typing-bubble span:nth-child(2){animation-delay:.2s} .typing-bubble span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+  .chat-footer { padding:14px 16px; border-top:1px solid var(--border); display:flex; gap:10px; background:var(--card); }
+  .chat-input { flex:1; background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:12px 16px; font-size:14px; font-family:'Plus Jakarta Sans',sans-serif; outline:none; color:var(--text); transition:border-color 0.2s; }
+  .chat-input:focus { border-color:var(--primary); }
+  .chat-input::placeholder { color:var(--muted); }
+  .send-btn { background:linear-gradient(135deg,var(--primary),var(--primary2)); border:none; border-radius:12px; width:48px;height:48px; cursor:pointer; display:flex;align-items:center;justify-content:center;font-size:18px; transition:transform 0.2s; }
+  .send-btn:hover { transform:scale(1.05); }
+  .send-btn:disabled { opacity:0.5; cursor:not-allowed; }
+  @media(max-width:640px){.layout{flex-direction:column}.faq-panel{width:100%;min-width:unset}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">💬</div>
+    <div><div class="logo-name">SupportAI</div><div class="logo-sub">Customer Support Center</div></div>
+  </div>
+  <div class="status"><div class="dot"></div> Live Support Active</div>
+</header>
+
+<div class="layout">
+  <div class="faq-panel">
+    <div class="faq-title">Quick Topics</div>
+    <div class="faq-item" onclick="askFaq('How do I track my order?')"><span class="faq-icon">📦</span>Order Tracking</div>
+    <div class="faq-item" onclick="askFaq('What is your return policy?')"><span class="faq-icon">↩️</span>Returns & Refunds</div>
+    <div class="faq-item" onclick="askFaq('How do I change or cancel my order?')"><span class="faq-icon">✏️</span>Change / Cancel Order</div>
+    <div class="faq-item" onclick="askFaq('What payment methods do you accept?')"><span class="faq-icon">💳</span>Payment Methods</div>
+    <div class="faq-item" onclick="askFaq('How do I contact customer support?')"><span class="faq-icon">📞</span>Contact Support</div>
+    <div class="faq-item" onclick="askFaq('My product is damaged, what should I do?')"><span class="faq-icon">⚠️</span>Damaged Product</div>
+    <div class="faq-item" onclick="askFaq('How long does shipping take?')"><span class="faq-icon">🚚</span>Shipping Times</div>
+    <div class="faq-item" onclick="askFaq('How do I create or login to my account?')"><span class="faq-icon">👤</span>Account Help</div>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="agent-avatar">🤖</div>
+        <div><div class="agent-name">Aria – Support Agent</div><div class="agent-status">● Online now</div></div>
+        <button class="escalate-btn" onclick="escalate()">🧑 Talk to Human</button>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="chat-footer">
+        <input class="chat-input" id="chatInput" placeholder="Describe your issue or pick a topic..." autocomplete="off"/>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+const FAQ_DB = {
+  "track": { q:"How do I track my order?", a:"📦 **Order Tracking:**\nYou can track your order by:\n1. Visiting our website → Orders → Track Order\n2. Using the tracking link in your confirmation email\n3. Entering your order ID at track.example.com\n\nOrders typically show tracking info within 24 hours of dispatch." },
+  "return": { q:"return policy", a:"↩️ **Returns & Refunds:**\nWe offer a **30-day hassle-free return policy**:\n• Items must be unused and in original packaging\n• Initiate returns from your account dashboard\n• Refunds processed within 5–7 business days\n• Free return shipping on defective items" },
+  "cancel": { q:"change or cancel", a:"✏️ **Changing/Cancelling Orders:**\nOrders can be cancelled within **2 hours** of placement.\n• Go to My Orders → Select order → Cancel\n• After 2 hours, contact support for assistance\n• Custom orders cannot be cancelled once confirmed" },
+  "payment": { q:"payment methods", a:"💳 **Accepted Payment Methods:**\n• Credit/Debit Cards (Visa, Mastercard, Amex)\n• UPI (GPay, PhonePe, Paytm)\n• Net Banking\n• EMI (0% on select cards)\n• Cash on Delivery (select areas)" },
+  "contact": { q:"contact customer support", a:"📞 **Contact Options:**\n• Chat: Available 24/7 (you're already here!)\n• Email: support@example.com (reply in 24h)\n• Phone: 1800-XXX-XXXX (Mon–Sat, 9AM–6PM)\n• Social: @ExampleSupport on Twitter" },
+  "damage": { q:"product is damaged", a:"⚠️ **Damaged Product:**\nWe're sorry to hear that! Here's what to do:\n1. Take photos of the damage\n2. Go to My Orders → Report Issue\n3. Upload photos and describe the damage\n4. We'll arrange a replacement or refund within 48 hours\n\nDo NOT discard the packaging." },
+  "shipping": { q:"shipping", a:"🚚 **Shipping Times:**\n• Metro cities: 1–3 business days\n• Tier 2/3 cities: 3–5 business days\n• Remote areas: 5–7 business days\n• Express shipping available at checkout\n• Free shipping on orders above ₹499" },
+  "account": { q:"account", a:"👤 **Account Help:**\n• **Sign Up:** Click 'Create Account' on the homepage\n• **Login Issues:** Use 'Forgot Password' to reset\n• **Google/OTP Login:** Available on the login page\n• **Delete Account:** Contact support@example.com" },
+};
+
+let history = [];
+
+function matchFaq(input) {
+  const lower = input.toLowerCase();
+  for (const [key, val] of Object.entries(FAQ_DB)) {
+    if (lower.includes(key) || lower.includes(val.q.toLowerCase().split(' ').slice(2).join(' ').toLowerCase())) return val;
+  }
+  return null;
+}
+
+function addMsg(role, html, options, badge) {
+  const body = document.getElementById('chatBody');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const av = role === 'ai' ? '🤖' : '🙂';
+  div.innerHTML = `<div class="av">${av}</div><div>
+    ${badge ? `<div class="${badge.type}">${badge.label}</div>` : ''}
+    <div class="bubble">${html.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>
+    ${options ? `<div class="qbtns">${options.map(o=>`<button class="qbtn" onclick="askFaq('${o}')">${o}</button>`).join('')}</div>` : ''}
+  </div>`;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+  history.push({ role: role === 'ai' ? 'assistant' : 'user', content: html });
+}
+
+function showTyping() {
+  const body = document.getElementById('chatBody');
+  const div = document.createElement('div'); div.className='msg ai'; div.id='typing';
+  div.innerHTML=`<div class="av">🤖</div><div class="bubble"><div class="typing-bubble"><span></span><span></span><span></span></div></div>`;
+  body.appendChild(div); body.scrollTop=body.scrollHeight;
+}
+function removeTyping() { const t=document.getElementById('typing'); if(t)t.remove(); }
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const val = input.value.trim(); if(!val) return;
+  input.value = '';
+  document.getElementById('sendBtn').disabled=true;
+  addMsg('user', val);
+  await processMessage(val);
+  document.getElementById('sendBtn').disabled=false;
+}
+
+function askFaq(q) { document.getElementById('chatInput').value=q; sendMessage(); }
+
+async function processMessage(val) {
+  const faq = matchFaq(val);
+  if (faq) {
+    await new Promise(r=>setTimeout(r,600));
+    addMsg('ai', faq.a, null, {type:'faq-badge', label:'✓ From Knowledge Base'});
+    addMsg('ai', 'Is there anything else I can help you with?', ['Track my order','Return an item','Talk to human','No, thanks!']);
+  } else {
+    showTyping();
+    try {
+      const msgs = [...history, {role:'user',content:val}];
+      const res = await fetch(API_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':'','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:600,
+          system:`You are Aria, a friendly and professional AI customer support agent for an e-commerce company. Help users with their queries about orders, returns, shipping, products, and accounts. Be empathetic, concise, and helpful. If you cannot resolve an issue, suggest escalating to a human agent. Format responses clearly with bullet points where appropriate.`,
+          messages: msgs.slice(-10)
+        })
+      });
+      const data = await res.json();
+      removeTyping();
+      addMsg('ai', data.content[0].text, null, {type:'ai-badge', label:'✦ AI Response'});
+      addMsg('ai','Did that help?',['Yes, resolved!','Need more help','Talk to human']);
+    } catch(e) { removeTyping(); addMsg('ai','⚠️ I\'m having trouble connecting. Please try again.'); }
+  }
+}
+
+function escalate() {
+  addMsg('ai', '🧑 **Connecting you to a human agent...**\n\nEstimated wait: **2–5 minutes**\n\nA support specialist will join this chat shortly. Your conversation history will be shared with them so you don\'t have to repeat yourself.\n\nTicket ID: **#'+Math.floor(Math.random()*900000+100000)+'**');
+}
+
+function init() {
+  addMsg('ai', '👋 Hi there! I\'m **Aria**, your AI support assistant.\n\nI can help with orders, returns, shipping, payments, and more. What can I help you with today?',
+    ['Track my order','Return/Refund policy','Payment methods','Damaged product']);
+  document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') sendMessage(); });
+}
+init();
+</script>
+</body>
+</html>
